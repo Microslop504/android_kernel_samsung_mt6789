@@ -6,7 +6,7 @@ on:
       TOOLCHAIN_URL:
         description: 'URL of the toolchain .tar.gz file'
         required: true
-        default: 'https://github.com/ashleypixie/Mirror-Source-Clang22-Prebuilt/releases/download/clang-22-r596125/clang-r596125.tar.gz'
+        default: 'https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main-kernel-2025/clang-r536225.tar.gz'
         type: string
       CLEAN_BUILD:
         description: 'Clean before building?'
@@ -17,9 +17,9 @@ on:
           - 'true'
           - 'false'
       EXTRACT_MODULES:
-        description: 'Extract "mtk_gpufreq_mt6789.ko" ?'
+        description: 'Extract and zip modules?'
         required: true
-        default: 'true'
+        default: 'false'
         type: choice
         options:
           - 'true'
@@ -78,13 +78,8 @@ jobs:
           
           if [ "${{ github.event.inputs.EXTRACT_MODULES }}" == "true" ]; then
             mkdir -p modules_extracted
-            find out/ -name "mtk_gpufreq_mt6789.ko" -exec cp {} modules_extracted/ \;
-            if [ -n "$(ls -A modules_extracted)" ]; then
-              zip -r kernel_modules.zip modules_extracted/
-            else
-              echo "::warning::mtk_gpufreq_mt6789.ko not found in build output!"
-            fi
-            
+            find out/ -name "*.ko" -exec cp {} modules_extracted/ \;
+            zip -r kernel_modules.zip modules_extracted/
             rm -rf modules_extracted
           fi
           
